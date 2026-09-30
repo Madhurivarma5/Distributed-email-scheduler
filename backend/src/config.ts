@@ -15,7 +15,14 @@ export const config = {
   concurrency: Number(process.env.WORKER_CONCURRENCY || 5),
   minDelayMs: Number(process.env.MIN_DELAY_BETWEEN_SENDS_MS || 2000),
   maxPerHourPerSender: Number(process.env.MAX_EMAILS_PER_HOUR_PER_SENDER || 50),
-  senders: JSON.parse(process.env.SENDERS || '[]') as Sender[],
+  // Format in .env: SENDERS=user1@ethereal.email:pass1,user2@ethereal.email:pass2
+  senders: (process.env.SENDERS || '')
+    .split(',')
+    .filter(Boolean)
+    .map((s) => {
+      const [user, pass] = s.trim().split(':');
+      return { user, pass } as Sender;
+    }),
   slack: {
     clientId: process.env.SLACK_CLIENT_ID || '',
     clientSecret: process.env.SLACK_CLIENT_SECRET || '',
