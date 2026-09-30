@@ -24,6 +24,7 @@ async function processEmail(job: Job<EmailJobData>, token?: string) {
   // 2. Hourly rate limit per sender (Redis counter, safe across workers)
   const allowed = await tryReserveSlot(email.sender);
   if (!allowed) {
+    console.log(`⏳ Hourly limit hit for ${email.sender} → moving ${email.recipient} to next hour`);
     if (await shouldNotifyLimitHit(email.sender)) {
       await notifySlack(
         email.user_email,

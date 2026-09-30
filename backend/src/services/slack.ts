@@ -23,7 +23,10 @@ export async function getSlackConnection(userEmail: string) {
 export async function notifySlack(userEmail: string, text: string) {
   try {
     const conn = await getSlackConnection(userEmail);
-    if (!conn) return;
+     if (!conn) {
+      console.log(`Slack not connected for ${userEmail}, skipping notification`);
+      return;
+    }
     await axios.post(conn.webhook_url, { text });
     console.log(`🔔 Slack notified for ${userEmail}`);
   } catch (err) {
