@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import toast from 'react-hot-toast';
 import Modal from './ui/Modal';
 import Input from './ui/Input';
@@ -30,6 +30,11 @@ export default function ComposeModal({ open, userEmail, onClose, onScheduled }: 
   const [hourlyLimit, setHourlyLimit] = useState(50);
   const [submitting, setSubmitting] = useState(false);
 
+    // Refresh the default start time every time the modal opens
+  useEffect(() => {
+    if (open) setStartTime(defaultStart());
+  }, [open]);
+  
   const handleFile = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
